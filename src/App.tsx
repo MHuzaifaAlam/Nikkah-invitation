@@ -373,11 +373,11 @@ export default function App() {
             <p className="hero-blessing">With the blessings of Allah</p>
             <p className="eyebrow">Mr and Mrs Ajmal khan </p>
             <p className="request-line">Invites you to</p>
-            <h3 className="hero-event-title">The Nikah Ceremony of their beloved Daughter</h3>
+            <h3 className="hero-event-title">The Nikah Ceremony of their beloved Daughter </h3>
             <h2>
-              <span>{weddingData.fullGroom}</span>
-              <i>&amp;</i>
               <span>{weddingData.fullBride}</span>
+              <i>with</i>
+              <span>{weddingData.fullGroom}</span>
             </h2>
             <a className="hero-link" href="#details">
               View celebration details <span aria-hidden="true">↓</span>
