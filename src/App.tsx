@@ -130,6 +130,7 @@ export default function App() {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const pageIsActiveRef = useRef(true);
   const calendarButtonRef = useRef<HTMLButtonElement>(null);
   const calendarDialogRef = useRef<HTMLDivElement>(null);
   const openingTimerRef = useRef<number | null>(null);
@@ -143,18 +144,29 @@ export default function App() {
 
   useEffect(() => {
     const pauseMusic = () => {
+      pageIsActiveRef.current = false;
       audioRef.current?.pause();
       setMusicOn(false);
     };
     const pauseWhenHidden = () => {
       if (document.visibilityState === "hidden") pauseMusic();
+      else pageIsActiveRef.current = true;
+    };
+    const markPageActive = () => {
+      pageIsActiveRef.current = document.visibilityState === "visible";
     };
 
     document.addEventListener("visibilitychange", pauseWhenHidden);
+    window.addEventListener("blur", pauseMusic);
+    window.addEventListener("focus", markPageActive);
     window.addEventListener("pagehide", pauseMusic);
+    window.addEventListener("pageshow", markPageActive);
     return () => {
       document.removeEventListener("visibilitychange", pauseWhenHidden);
+      window.removeEventListener("blur", pauseMusic);
+      window.removeEventListener("focus", markPageActive);
       window.removeEventListener("pagehide", pauseMusic);
+      window.removeEventListener("pageshow", markPageActive);
     };
   }, []);
 
@@ -205,7 +217,7 @@ export default function App() {
     setShowSkip(true);
     const openingDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 1800
-      : 2800;
+      : 2600;
     openingTimerRef.current = window.setTimeout(() => {
       setShowSkip(false);
       setOpeningComplete(true);
@@ -217,7 +229,7 @@ export default function App() {
       audio.currentTime = 0;
       try {
         await audio.play();
-        if (document.visibilityState === "hidden") {
+        if (!pageIsActiveRef.current) {
           audio.pause();
           return;
         }
@@ -246,7 +258,7 @@ export default function App() {
     }
     try {
       await audio.play();
-      if (document.visibilityState === "hidden") {
+      if (!pageIsActiveRef.current) {
         audio.pause();
         return;
       }
@@ -359,9 +371,9 @@ export default function App() {
             </p>
             <Ornament />
             <p className="hero-blessing">With the blessings of Allah</p>
-            <p className="eyebrow">Together with our families</p>
-            <p className="request-line">Request the honour of your presence</p>
-            <h3 className="hero-event-title">The Nikah Ceremony</h3>
+            <p className="eyebrow">Mr and Mrs Ajmal khan </p>
+            <p className="request-line">Invites you to</p>
+            <h3 className="hero-event-title">The Nikah Ceremony of their beloved Daughter</h3>
             <h2>
               <span>{weddingData.fullGroom}</span>
               <i>&amp;</i>
